@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Police Pigeon | نظام المراقبة والدعم الأمني</title>
+ 
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+  <style>
+      /* الألوان: خلفية سوداء عميقة، أزرق نيون/سايبر ليزر، رمادي داكن للمصفوفة */
+      :root {
+          --color-deep-dark: #0A0A10; /* خلفية سوداء عميقة */
+          --color-cyber-blue: #00F0FF; /* أزرق سماوي نيون */
+          --color-accent-purple: #9D27FF; /* لمسة أرجوانية للتدرج */
+          --color-dark-surface: #1C1C23; /* لأسطح البطاقات الثانوية */
+          --color-matrix-grid: #2A2A35; /* لون الشبكة/الخطوط */
+          --color-text-primary: #E0F7FA;
+          --color-text-secondary: #B0BEC5;
+          --color-neon-yellow: #FFFF33; /* أصفر نيون جديد لزر إنستجرام - تم إلغاء استخدامه حاليًا */
+      }
+
+      body {
+          font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+          scroll-behavior: smooth;
+          background-color: var(--color-deep-dark);
+          color: var(--color-text-primary);
+          overflow-x: hidden;
+          /* نسيج شبكي خفيف للخلفية */
+          background-image: linear-gradient(to right, var(--color-matrix-grid) 1px, transparent 1px),
+                            linear-gradient(to bottom, var(--color-matrix-grid) 1px, transparent 1px);
+          background-size: 50px 50px;
+      }
+
+      .header-scrolled {
+          background-color: rgba(10, 10, 16, 0.9);
+          backdrop-filter: blur(15px);
+          box-shadow: 0 8px 30px rgba(0, 240, 255, 0.2);
+      }
+     
+      .primary-button {
+          background: linear-gradient(45deg, var(--color-cyber-blue) 0%, var(--color-accent-purple) 100%);
+          color: var(--color-deep-dark);
+          font-weight: bold;
+          transition: all 0.5s ease-in-out;
+          box-shadow: 0 0 15px var(--color-cyber-blue);
+          border: none;
+          position: relative;
+          overflow: hidden;
+          display: flex; /* لضمان محاذاة الأيقونة والنص */
+          align-items: center;
+          justify-content: center;
+      }
+      .primary-button:hover {
+          transform: translateY(-4px) scale(1.03);
+          box-shadow: 0 0 30px var(--color-cyber-blue), 0 0 50px var(--color-accent-purple);
+      }
+      .primary-button svg {
+           fill: var(--color-deep-dark); /* أيقونات الأزرار الأساسية تكون بلون النص الأساسي للتباين */
+      }
+     
+      .neon-glow-text {
+          color: var(--color-cyber-blue);
+          text-shadow: 0 0 5px rgba(0, 240, 255, 0.6), 0 0 10px rgba(0, 240, 255, 0.4);
+      }
+     
+      .component-card {
+          background-color: var(--color-dark-surface);
+          border: 2px solid var(--color-matrix-grid);
+          transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+          border-radius: 1.5rem;
+          overflow: hidden;
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      }
+      .component-card:hover {
+          border-color: var(--color-cyber-blue);
+          transform: translateY(-10px);
+          box-shadow: 0 15px 40px rgba(0, 240, 255, 0.4), inset 0 0 10px rgba(0, 240, 255, 0.2);
+      }
+      .component-card h3 {
+          color: var(--color-cyber-blue);
+      }
+
+      .hero-background-overlay {
+          position: absolute;
+          inset: 0;
+          background: radial-gradient(circle at 50% 10%, rgba(0, 240, 255, 0.1) 0%, transparent 40%),
+                      radial-gradient(circle at 80% 90%, rgba(157, 39, 255, 0.08) 0%, transparent 40%);
+          opacity: 0.8;
+          pointer-events: none;
+      }
+     
+      #main-header .logo-pigeon-svg {
+          fill: var(--color-cyber-blue);
+          filter: drop-shadow(0 0 5px var(--color-cyber-blue));
+          animation: pigeon-pulse 3s infinite;
+      }
+
+      @keyframes pigeon-pulse {
+          0%, 100% { filter: drop-shadow(0 0 5px var(--color-cyber-blue)); }
+          50% { filter: drop-shadow(0 0 15px var(--color-accent-purple)); }
+      }
+
+      /* شاشة الهاتف الأفقية */
+      @media (max-width: 767px) {
+          .hero-title {
+              font-size: 2.5rem;
+          }
+          .primary-button {
+              width: 100%;
+          }
+      }
+  </style>
+  <script>
+      tailwind.config = {
+          theme: {
+              extend: {
+                  colors: {
+                      'deep-dark': 'var(--color-deep-dark)',
+                      'cyber-blue': 'var(--color-cyber-blue)',
+                      'accent-purple': 'var(--color-accent-purple)',
+                      'dark-surface': 'var(--color-dark-surface)',
+                      'text-primary': 'var(--color-text-primary)',
+                      'text-secondary': 'var(--color-text-secondary)',
+                  },
+              }
+          }
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+          AOS.init({
+              duration: 1000,
+              once: true,
+              offset: 100,
+          });
+
+          document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+              anchor.addEventListener('click', function (e) {
+                  e.preventDefault();
+                  const targetId = this.getAttribute('href');
+                  if (targetId === '#') return;
+                  document.querySelector(targetId).scrollIntoView({
+                      behavior: 'smooth'
+                  });
+              });
+          });
+
+          const header = document.querySelector('header');
+          window.addEventListener('scroll', () => {
+              if (window.scrollY > 50) {
+                  header.classList.add('header-scrolled');
+              } else {
+                  header.classList.remove('header-scrolled');
+              }
+          });
+      });
+  </script>
+</head>
+<body class="antialiased">
+
+ 
+<header class="fixed top-0 w-full z-50 transition duration-500 py-4 overflow-hidden" id="main-header">
+      <div class="container mx-auto px-6 flex justify-between items-center max-w-7xl relative">
+         
+          <a href="#hero" class="flex items-center text-3xl font-black text-text-primary tracking-widest z-10 relative">
+             
+<svg class="logo-pigeon-svg w-8 h-8 md:w-10 md:h-10 ml-2" viewBox="0 0 576 512" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M547.6 137.4c-61.6-47.5-125.7-98.6-216.5-109.1-23.7-2.7-47.6 1.8-67.6 12.3-43.7 23.1-79.6 62.6-81.8 111.9-2.2 49.3 16.5 98.6 51.5 137.2 24.5 27.6 52.8 54.3 80.9 80.9 2.5 2.5 5.1 5.2 7.7 7.7 5.8 5.8 13.3 8.7 20.8 8.7 7.5 0 15-2.9 20.8-8.7 2.5-2.5 5.1-5.2 7.7-7.7 28.1-26.6 56.4-53.3 80.9-80.9 35-38.6 53.7-87.9 51.5-137.2-2.2-49.3-38.1-88.8-81.8-111.9-20-10.5-43.9-15-67.6-12.3-90.8 10.5-154.9 61.6-216.5 109.1-13.2 10.2-21.7 24.7-25 40.5-3.3 15.8-1.5 32 4.4 46.8 5.9 14.8 16.3 26.6 29.5 35.5 13.2 8.9 28.8 14.3 45.1 14.3 16.3 0 31.9-5.4 45.1-14.3 13.2-8.9 23.6-20.7 29.5-35.5 5.9-14.8 7.7-31 4.4-46.8-3.3-15.8-11.8-30.3-25-40.5z"/>
+              </svg>
+              Police Pigeon
+          </a>
+         
+         
+<nav class="hidden md:flex space-x-8 space-x-reverse text-lg font-medium text-text-secondary z-10">
+              <a href="#about" class="hover:text-cyber-blue transition duration-300">نظرة عامة</a>
+              <a href="#components" class="hover:text-cyber-blue transition duration-300">المكونات</a>
+              <a href="#technology" class="hover:text-cyber-blue transition duration-300">التقنيات الأساسية</a>
+              <a href="#applications" class="hover:text-cyber-blue transition duration-300">التطبيقات الأمنية</a>
+          </nav>
+         
+         
+<a href="#contact" class="font-semibold py-2 px-6 rounded-full primary-button hidden md:block z-10">
+              طلب إحاطة سرية
+          </a>
+      </div>
+  </header>
+
+ 
+<section id="hero" class="min-h-screen pt-32 pb-16 flex items-center justify-center relative overflow-hidden text-center bg-deep-dark">
+      <div class="hero-background-overlay"></div>
+
+<div class="container mx-auto px-6 max-w-7xl z-10" data-aos="fade-up" data-aos-duration="1500">
+         
+          <h1 class="text-6xl md:text-8xl font-black mb-6 leading-tight tracking-tighter text-text-primary hero-title">
+              Police Pigeon
+              <span class="block mt-4 neon-glow-text">نظام المراقبة والتخفي التكتيكي</span>
+          </h1>
+          <p class="text-xl md:text-2xl text-text-secondary mb-12 max-w-4xl mx-auto">
+              هو نظام الاستطلاع الجوي الوحيد المصمم لكسر حواجز الرؤية وجمع الأدلة غير القابلة للجدل، لدعم عمليات الشرطة والوحدات الخاصة حول العالم.
+          </p>
+         
+          <a href="#components" class="inline-block py-4 px-12 rounded-full text-xl primary-button" data-aos="zoom-in" data-aos-delay="600">
+              اكتشف الأدوات الأمنية
+          </a>
+      </div>
+  </section>
+
+ 
+<section id="about" class="py-24 bg-dark-surface text-text-primary">
+      <div class="container mx-auto px-6 max-w-7xl">
+         
+          <h2 class="text-4xl md:text-5xl font-black text-center mb-16 border-b-4 border-cyber-blue/50 inline-block pb-3 neon-glow-text" data-aos="fade-right">نظرة عامة</h2>
+         
+          <div class="grid md:grid-cols-2 gap-12 items-center">
+              <div data-aos="fade-right" data-aos-delay="200">
+                 
+                 
+                  <p class="text-lg text-text-secondary leading-relaxed mb-6 border-l-4 border-accent-purple pr-4">
+                      الهدف واضح: توفير تفوق استخباراتي حاسم. يمثل Police Pigeon دمجًا للبراعة الميكانيكية والذكاء الاصطناعي على مستوى النخبة. هذا ليس مجرد طائرة مسيرة؛ إنه نظام تكتيكي ذاتي الحركة يقلد الطبيعة للحصول على وصول لا مثيل له.
+                  </p>
+                  <p class="text-lg text-text-secondary leading-relaxed border-l-4 border-cyber-blue pr-4">
+                      يتمثل دوره المحوري في *مساعدة فرق الشرطة وإنفاذ القانون* على الأرض. فهو يوفر:
+                      <ul class="list-disc pr-8 mt-4 space-y-2">
+                          <li class="hover:text-cyber-blue transition duration-300">
+                              *التخفي في بيئات الكثافة:* العمل فوق الأهداف دون كشف ضوضاء أو صورة حرارية.
+                          </li>
+                          <li class="hover:text-cyber-blue transition duration-300">
+                              *توفير أدلة قانونية:* جمع أدلة فيديو وصور موثوقة ذات قيمة جنائية للمحاكم.
+                          </li>
+                          <li class="hover:text-cyber-blue transition duration-300">
+                              *مراقبة طويلة المدى:* تتبع المشتبه بهم والعمليات لفترات مطولة بدعم من وحدات الشرطة.
+                          </li>
+                      </ul>
+                  </p>
+              </div>
+              <div class="flex justify-center" data-aos="fade-left" data-aos-delay="400">
+         
+<img src="m1.jpg"alt=" منظر عام لنظام Police Pigeon التكتيكي"  class="rounded-xl shadow-2xl border-4 border-cyber-blue/50 w-full max-w-md">
+              </div>
+          </div>
+      </div>
+  </section>
+
+ 
+<section id="components" class="py-24 bg-deep-dark text-text-primary">
+      <div class="container mx-auto px-6 max-w-7xl">
+         
+          <h2 class="text-4xl md:text-5xl font-black text-center mb-16 border-b-4 border-cyber-blue/50 inline-block pb-3 neon-glow-text" data-aos="fade-up">المكونات الداخلية: أدوات جمع الأدلة</h2>
+         
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+             
+             
+<div class="component-card" data-aos="fade-up" data-aos-delay="100">
+                  <div class="p-6 flex-grow">
+                     
+                      <h3 class="text-2xl font-bold mb-3">01. مستشعر بصري/حراري (8K)</h3>
+                      <p class="text-text-secondary text-sm mb-2">
+                          *التفوق البصري:* كاميرا 8K غير مرئية مع وضع Multi-Spectrum لتحديد الهدف.
+                      </p>
+                      <p class="text-text-secondary text-sm">
+                          القدرة على التقاط صور واضحة وموثوقة كأدلة جنائية، بالإضافة إلى رؤية حرارية تكشف الأهداف المختبئة خلف الجدران أو التمويه الليلي.
+                      </p>
+                  </div>
+              </div>
+
+             
+<div class="component-card" data-aos="fade-up" data-aos-delay="200">
+                  <div class="p-6 flex-grow">
+                       
+                      <h3 class="text-2xl font-bold mb-3">02. محرك النانو الصامت</h3>
+                      <p class="text-text-secondary text-sm mb-2">
+                          *بروتوكول التخفي:* محركات كهرومغناطيسية دقيقة لا تصدر أي توقيع صوتي مسموع.
+                      </p>
+                      <p class="text-text-secondary text-sm">
+                          ضمان التخفي المطلق؛ يمكن للحمامة التحليق على مسافة قريبة جدًا من الأهداف دون إطلاق إنذار سمعي أو بصري.
+                      </p>
+                  </div>
+              </div>
+
+             
+<div class="component-card" data-aos="fade-up" data-aos-delay="300">
+                  <div class="p-6 flex-grow">
+                       
+                      <h3 class="text-2xl font-bold mb-3">03. منصة الذكاء الاصطناعي المدمجة (Edge AI)</h3>
+                      <p class="text-text-secondary text-sm mb-2">
+                          *تحليل في الوقت الفعلي:* معالج Tensor مخصص لتحليل الفيديو على متن الطائرة.
+                      </p>
+                      <p class="text-text-secondary text-sm">
+                          يتعرف على أنماط الحركة، يحدد الأسلحة، ويقوم بالتعرف على الوجوه أو لوحات الترخيص، مما يرسل فقط البيانات الهامة والمحقق منها.
+                      </p>
+                  </div>
+              </div>
+
+             
+<div class="component-card" data-aos="fade-up" data-aos-delay="400">
+                  <div class="p-6 flex-grow">
+                       
+                      <h3 class="text-2xl font-bold mb-3">04. وصلة البيانات المشفرة AES-256</h3>
+                      <p class="text-text-secondary text-sm mb-2">
+                          *أمان الاتصال:* قنوات اتصال ذات نطاق ترددي ضيق ومقاومة للتشويش.
+                      </p>
+                      <p class="text-text-secondary text-sm">
+                          يضمن تسليم الأدلة الحساسة إلى غرفة العمليات بأمان لا يتأثر، وحمايتها من التنصت أو الاختراق الإلكتروني.
+                      </p>
+                  </div>
+              </div>
+             
+             
+              <div class="component-card" data-aos="fade-up" data-aos-delay="500">
+                  <div class="p-6 flex-grow">
+                      <h3 class="text-2xl font-bold mb-3">05. نظام الملاحة التكتيكي (TN-GPS)</h3>
+                      <p class="text-text-secondary text-sm mb-2">
+                          *تحديد الموقف الدقيق:* دمج نظام الملاحة بالقصور الذاتي (INS) مع GPS مقاوم للتشويش.
+                      </p>
+                      <p class="text-text-secondary text-sm">
+                          يضمن مسارات طيران دقيقة ومحكمة حتى في بيئات التشويش الإلكتروني العالية، مما يضمن وصول الحمامة إلى الهدف والعودة بأمان.
+                      </p>
+                  </div>
+              </div>
+             
+             
+              <div class="component-card" data-aos="fade-up" data-aos-delay="600">
+                  <div class="p-6 flex-grow">
+                      <h3 class="text-2xl font-bold mb-3">06. الهيكل الخارجي المُقلد</h3>
+                      <p class="text-text-secondary text-sm mb-2">
+                          *المقاومة البيولوجية:* هيكل من ألياف الكربون النانوية مغطى بمواد تُقلد الريش.
+                      </p>
+                      <p class="text-text-secondary text-sm">
+                          يوفر مقاومة عالية للظروف الجوية القاسية (الرياح، المطر)، ويضمن اندماجًا بصريًا كاملًا مع البيئة الحضرية، مما يزيد من صعوبة كشفه.
+                      </p>
+                  </div>
+              </div>
+
+          </div>
+      </div>
+  </section>
+
+ 
+<section id="technology" class="py-24 bg-dark-surface text-text-primary">
+      <div class="container mx-auto px-6 max-w-7xl">
+         
+          <h2 class="text-4xl md:text-5xl font-black text-center mb-16 border-b-4 border-cyber-blue/50 inline-block pb-3 neon-glow-text" data-aos="fade-left">التقنيات الأساسية: ضمان الدقة الأمنية</h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+             
+             
+<div class="p-8 rounded-xl bg-deep-dark shadow-lg" data-aos="zoom-in" data-aos-delay="100">
+                  <div class="text-5xl neon-glow-text mb-3">
+                     
+<svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                  </div>
+                 
+                  <h3 class="text-2xl font-bold mb-3 text-text-primary">الاستطلاع السري التام</h3>
+                  <p class="text-text-secondary text-sm">
+                      التخفي المطلق في البيئات الحضرية يضمن المراقبة الطويلة والمستمرة دون كشف وجود "أداة الشرطة الجوية".
+                  </p>
+              </div>
+
+             
+<div class="p-8 rounded-xl bg-deep-dark shadow-lg" data-aos="zoom-in" data-aos-delay="200">
+                  <div class="text-5xl neon-glow-text mb-3">
+                     
+<svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2m-6 16v2m6-2v2M5 9H3m2 6H3m14-6h2m-2 6h2M12 21V3"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 7L8 17m6-10l2 10"/></svg>
+                  </div>
+                 
+                  <h3 class="text-2xl font-bold mb-3 text-text-primary">تحليل الأدلة الفوري (AI)</h3>
+                  <p class="text-text-secondary text-sm">
+                      يستخدم الذكاء الاصطناعي لتحديد الأهداف وتحليل المشاهد مباشرة على متن الطائرة، مما يقلل وقت الاستجابة لفرق الشرطة على الأرض.
+                  </p>
+              </div>
+
+             
+<div class="p-8 rounded-xl bg-deep-dark shadow-lg" data-aos="zoom-in" data-aos-delay="300">
+                  <div class="text-5xl neon-glow-text mb-3">
+                     
+<svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                  </div>
+                 
+                  <h3 class="text-2xl font-bold mb-3 text-text-primary">فترة مهمة مطولة (Endurance)</h3>
+                  <p class="text-text-secondary text-sm">
+                      تصميم الطاقة يضمن أطول مدة طيران ممكنة، وهو أمر بالغ الأهمية لعمليات التتبع والمراقبة التي تتطلب استمرارية لدعم الشرطة.
+                  </p>
+              </div>
+             
+             
+<div class="p-8 rounded-xl bg-deep-dark shadow-lg" data-aos="zoom-in" data-aos-delay="400">
+                  <div class="text-5xl neon-glow-text mb-3">
+                     
+<svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2v4a2 2 0 01-2 2h-4a2 2 0 01-2-2v-4a2 2 0 012-2h4z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7V4a2 2 0 00-2-2H9a2 2 0 00-2 2v3m0 0V4a2 2 0 012-2h4a2 2 0 012 2v3m-8 4v4a2 2 0 002 2h4a2 2 0 002-2v-4"/></svg>
+                  </div>
+                 
+                  <h3 class="text-2xl font-bold mb-3 text-text-primary">أمان البيانات القانوني</h3>
+                  <p class="text-text-secondary text-sm">
+                      وصلة بيانات مشفرة بأعلى المعايير تضمن سلامة وأصالة الأدلة التي يتم جمعها لدعم الإجراءات القانونية.
+                  </p>
+              </div>
+             
+          </div>
+      </div>
+  </section>
+
+ 
+<section id="applications" class="py-24 bg-deep-dark text-text-primary">
+      <div class="container mx-auto px-6 max-w-7xl">
+         
+          <h2 class="text-4xl md:text-5xl font-black text-center mb-16 border-b-4 border-cyber-blue/50 inline-block pb-3 neon-glow-text" data-aos="fade-up">سيناريوهات التطبيق الأمنية</h2>
+
+          <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+             
+              <!-- 1. المراقبة السرية للمشتبه بهم -->
+<div class="p-6 rounded-xl bg-dark-surface shadow-lg border border-accent-purple/50" data-aos="flip-up" data-aos-delay="100">
+                 
+                  <h3 class="text-2xl font-bold mb-3 neon-glow-text">المراقبة السرية للمشتبه بهم</h3>
+                  <p class="text-text-secondary text-sm">
+                      تتبع الأفراد في المناطق الحضرية والكشف عن اجتماعاتهم وتحركاتهم دون أن يدركوا وجود أي مراقبة جوية.
+                  </p>
+              </div>
+
+              <!-- 2. توثيق مسارح الجريمة -->
+<div class="p-6 rounded-xl bg-dark-surface shadow-lg border border-cyber-blue/50" data-aos="flip-up" data-aos-delay="200">
+                 
+                  <h3 class="text-2xl font-bold mb-3 neon-glow-text">توثيق مسارح الجريمة</h3>
+                  <p class="text-text-secondary text-sm">
+                      جمع أدلة فوتوغرافية ومسح جوي ثلاثي الأبعاد لمواقع الحوادث والجريمة، مما يوفر رؤية شاملة للمحققين.
+                  </p>
+              </div>
+
+              <!-- 3. دعم عمليات الاقتحام والتطويق -->
+<div class="p-6 rounded-xl bg-dark-surface shadow-lg border border-accent-purple/50" data-aos="flip-up" data-aos-delay="300">
+                 
+                  <h3 class="text-2xl font-bold mb-3 neon-glow-text">دعم عمليات الاقتحام والتطويق</h3>
+                  <p class="text-text-secondary text-sm">
+                      توفير تغطية جوية مباشرة لفرق الـ SWAT ووحدات التدخل السريع، وتحديد مواقع التهديد والمخارج الممكنة بشكل فوري.
+                  </p>
+              </div>
+
+              <!-- 4. إدارة الحشود والمظاهرات -->
+<div class="p-6 rounded-xl bg-dark-surface shadow-lg border border-cyber-blue/50" data-aos="flip-up" data-aos-delay="400">
+                 
+                  <h3 class="text-2xl font-bold mb-3 neon-glow-text">إدارة الحشود والمظاهرات</h3>
+                  <p class="text-text-secondary text-sm">
+                      رصد دقيق لتجمعات الأفراد، وتحديد البؤر الساخنة أو الأشخاص الذين يحاولون إثارة الشغب، دون استخدام طائرات كبيرة مرئية.
+                  </p>
+              </div>
+             
+              <!-- 5. البحث والإنقاذ التكتيكي -->
+<div class="p-6 rounded-xl bg-dark-surface shadow-lg border border-accent-purple/50" data-aos="flip-up" data-aos-delay="500">
+                 
+                  <h3 class="text-2xl font-bold mb-3 neon-glow-text">البحث والإنقاذ التكتيكي</h3>
+                  <p class="text-text-secondary text-sm">
+                      استخدام الكاميرات الحرارية والذكاء الاصطناعي لتحديد أماكن المفقودين في المناطق الكثيفة أو النائية بسرعة فائقة، وتوجيه فرق الإنقاذ الأرضية بدقة.
+                  </p>
+              </div>
+
+              <!-- 6. مراقبة الحدود والمناطق المحظورة -->
+<div class="p-6 rounded-xl bg-dark-surface shadow-lg border border-cyber-blue/50" data-aos="flip-up" data-aos-delay="600">
+                 
+                  <h3 class="text-2xl font-bold mb-3 neon-glow-text">مراقبة الحدود والمناطق المحظورة</h3>
+                  <p class="text-text-secondary text-sm">
+                      القيام بدوريات سرية على طول المناطق الحدودية أو المحيطات الأمنية للمنشآت الحساسة، واكتشاف أي اختراق أو تحركات مشبوهة.
+                  </p>
+              </div>
+             
+          </div>
+      </div>
+  </section>
+
+ 
+<section id="contact" class="py-24 bg-dark-secondary">
+      <div class="container mx-auto px-6 max-w-5xl">
+          <div class="bg-deep-dark p-12 md:p-16 rounded-3xl text-center shadow-2xl border-4 border-accent-purple/50" data-aos="fade-up">
+              <h2 class="text-5xl font-black mb-4 neon-glow-text">طلب إحاطة فنية سرية.</h2>
+              <p class="text-xl text-text-secondary mb-10 max-w-3xl mx-auto">
+                  Police Pigeon متاح حصرياً لوكالات إنفاذ القانون والجهات الأمنية الحكومية. يرجى استخدام البريد الإلكتروني المؤسسي الرسمي.
+              </p>
+              <form class="flex flex-col md:flex-row justify-center items-center gap-4 mb-8" data-aos="fade-up" data-aos-delay="200">
+                  <input type="email" placeholder="البريد الإلكتروني المؤسسي الرسمي..." class="p-4 rounded-full w-full md:w-3/5 text-deep-dark bg-text-primary focus:ring-4 focus:ring-cyber-blue focus:border-cyber-blue border-2 border-transparent transition duration-300" required>
+                  <button type="submit" class="font-bold py-4 px-10 rounded-full primary-button w-full md:w-auto">
+                      تأكيد طلب الإحاطة
+                  </button>
+              </form>
+
+              <!-- أيقونة إنستجرام - تم تغيير اللون إلى Primary Button Style -->
+              <a
+                  href="https://www.instagram.com/police_pigeon?igsh=NmVvYmJ6MTFyZHEy&utm_source=qr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="py-4 px-8 rounded-full text-lg primary-button transition duration-500 hover:scale-[1.03] w-full md:w-2/3 mx-auto"
+                  data-aos="zoom-in" data-aos-delay="300"
+              >
+                   <!-- Instagram SVG Icon -->
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" class="w-6 h-6 fill-current ml-3">
+                      <path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0-14.7-12-26.8-26.8-26.8-14.7 0-26.8 12-26.8 26.8s12 26.8 26.8 26.8 26.8-12 26.8-26.8zm76.1-27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.2-26.2 26.2-34.4 58-36.2 93.9-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9 26.2 26.2 58 34.4 93.9 36.2 37 2.1 147.9 2.1 184.9 0 35.8-1.7 67.6-9.9 93.9-36.2 26.2-26.2 58-34.4 36.2-93.9 2.1-36.9 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.7-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.7-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.7 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/>
+                  </svg>
+                  <span class="font-bold text-xl">انتقِل إلى صفحة Police Pigeon على إنستجرام</span>
+              </a>
+          </div>
+      </div>
+  </section>
+
+ 
+<footer class="bg-deep-dark text-text-secondary py-8 border-t border-cyber-blue/20">
+      <div class="container mx-auto px-6 max-w-7xl text-center text-sm">
+          <p>© 2024 Police Pigeon Tactical Systems. جميع الحقوق محفوظة لوكالات إنفاذ القانون.</p>
+          <p class="mt-1">نظام Police Pigeon | المراقبة التكتيكية من الجو.</p>
+      </div>
+  </footer>
+
+</body>
+</html>
